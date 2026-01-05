@@ -1,4 +1,4 @@
-# Cloud Refree
+# Cloud Referee
 
 A scoring-based decision engine that recommends the optimal AWS compute service (Lambda, EC2, or ECS) based on workload characteristics and requirements.
 
