@@ -1,0 +1,12 @@
+{
+    "name": "Validate Decision Engine Scoring",
+    "description": "Manual hook to validate scoring logic and test with sample workloads",
+    "trigger": {
+        "type": "manual"
+    },
+    "action": {
+        "type": "message",
+        "content": "Please validate the decision engine scoring logic by testing with the sample scenarios from the README. Check that Lambda, EC2, and ECS recommendations are working correctly for their respective use cases."
+    },
+    "enabled": true
+}

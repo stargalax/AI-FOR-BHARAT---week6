@@ -1,0 +1,13 @@
+{
+    "name": "Run Tests on Python Save",
+    "description": "Automatically run basic validation when Python files are saved",
+    "trigger": {
+        "type": "fileSave",
+        "filePattern": "**/*.py"
+    },
+    "action": {
+        "type": "message",
+        "content": "A Python file was saved. Please run basic syntax validation and check for any obvious issues in the decision engine logic."
+    },
+    "enabled": true
+}

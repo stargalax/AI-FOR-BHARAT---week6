@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Cloud Referee</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 40px;
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+
+        button {
+            margin-top: 20px;
+        }
+
+        #result {
+            background: #f4f4f4;
+            padding: 15px;
+            white-space: pre-wrap;
+        }
+
+        .service-score {
+            margin-bottom: 10px;
+        }
+
+        .recommended {
+            font-weight: bold;
+            color: green;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Cloud Referee</h1>
+    <p>Compare AWS Lambda, EC2, and ECS based on your workload.</p>
+
+    <label>Execution Time (minutes):
+        <input type="number" id="execution_time" value="5">
+    </label>
+
+    <label>Memory (MB):
+        <input type="number" id="memory_mb" value="1024">
+    </label>
+
+    <label>Concurrent Requests:
+        <input type="number" id="concurrent_requests" value="200">
+    </label>
+
+    <label>Traffic Predictable?
+        <select id="predictable_traffic">
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+        </select>
+    </label>
+
+    <label>CPU Intensive?
+        <select id="cpu_intensive">
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+        </select>
+    </label>
+
+    <label>Scaling Requirements:
+        <select id="scaling_requirements">
+            <option value="none">None</option>
+            <option value="moderate">Moderate</option>
+            <option value="aggressive">Aggressive</option>
+        </select>
+    </label>
+
+    <button id="evaluateBtn">Evaluate</button>
+
+    <h2>Result</h2>
+    <div id="result">Waiting for input...</div>
+
+    <script>
+        async function runEvaluation() {
+            const payload = {
+                execution_time_minutes: Number(document.getElementById("execution_time").value),
+                memory_mb: Number(document.getElementById("memory_mb").value),
+                cpu_intensive: document.getElementById("cpu_intensive").value === "true",
+                stateful: false,
+                concurrent_requests: Number(document.getElementById("concurrent_requests").value),
+                predictable_traffic: document.getElementById("predictable_traffic").value === "true",
+                startup_time_sensitive: true,
+                cost_priority: 7,
+                maintenance_preference: 8,
+                scaling_requirements: document.getElementById("scaling_requirements").value
+            };
+
+            try {
+                const res = await fetch("http://127.0.0.1:5000/evaluate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) {
+                    throw new Error(`Server returned ${res.status}`);
+                }
+
+                const data = await res.json();
+
+                // Format results nicely
+                let html = `<p class="recommended">Recommended: ${data.recommended_service.toUpperCase()} (Confidence: ${data.confidence_score}/100)</p>`;
+                html += `<p>Reasoning:</p><pre>${data.reasoning}</pre>`;
+                html += `<p>All Scores:</p>`;
+                for (const [service, scoreData] of Object.entries(data.all_scores)) {
+                    html += `<div class="service-score"><strong>${service.toUpperCase()}:</strong> ${scoreData.total_score}/100</div>`;
+                }
+
+                document.getElementById("result").innerHTML = html;
+
+            } catch (err) {
+                document.getElementById("result").textContent = "Error: " + err.message;
+            }
+        }
+
+        document.getElementById("evaluateBtn").addEventListener("click", runEvaluation);
+    </script>
+
+</body>
+
+</html>
