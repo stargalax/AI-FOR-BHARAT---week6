@@ -79,7 +79,12 @@
     <h2>Result</h2>
     <div id="result">Waiting for input...</div>
 
+    <canvas id="costChart" width="400" height="200"></canvas>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
+        let costChart = null;
+
         async function runEvaluation() {
             const payload = {
                 execution_time_minutes: Number(document.getElementById("execution_time").value),
@@ -116,6 +121,64 @@
                 }
 
                 document.getElementById("result").innerHTML = html;
+
+                // Update cost chart
+                if (costChart) {
+                    costChart.destroy();
+                }
+
+                const ctx = document.getElementById('costChart').getContext('2d');
+                costChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.cost_over_time.hours,
+                        datasets: [
+                            {
+                                label: 'Lambda',
+                                data: data.cost_over_time.lambda,
+                                borderColor: 'rgb(255, 99, 132)',
+                                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                            },
+                            {
+                                label: 'EC2',
+                                data: data.cost_over_time.ec2,
+                                borderColor: 'rgb(54, 162, 235)',
+                                backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                            },
+                            {
+                                label: 'ECS',
+                                data: data.cost_over_time.ecs,
+                                borderColor: 'rgb(255, 205, 86)',
+                                backgroundColor: 'rgba(255, 205, 86, 0.2)',
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Cost Over Time Comparison'
+                            }
+                        },
+                        scales: {
+                            x: {
+                                display: true,
+                                title: {
+                                    display: true,
+                                    text: 'Hours'
+                                }
+                            },
+                            y: {
+                                display: true,
+                                title: {
+                                    display: true,
+                                    text: 'Estimated Cost ($)'
+                                }
+                            }
+                        }
+                    }
+                });
 
             } catch (err) {
                 document.getElementById("result").textContent = "Error: " + err.message;

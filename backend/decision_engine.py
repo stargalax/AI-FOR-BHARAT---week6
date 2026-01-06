@@ -210,11 +210,69 @@ class AWSDecisionEngine:
             'recommended_service': best_service,
             'confidence_score': results[best_service]['total_score'],
             'all_scores': results,
-            'reasoning': self._generate_reasoning(best_service, results, requirements)
+            'reasoning': self._generate_reasoning(best_service, results, requirements),
+            'cost_over_time': self.estimate_cost_over_time(requirements, [1, 6, 12, 24])
         }
         
         return recommendation
     
+    def estimate_cost_over_time(self, requirements: WorkloadRequirements, hours_list: List[int]) -> Dict[str, List[float]]:
+        """
+        Estimate relative costs for AWS services over time periods.
+        
+        Args:
+            requirements: Workload characteristics for cost modeling
+            hours_list: List of time periods in hours to estimate costs for
+            
+        Returns:
+            Dict with 'hours', 'lambda', 'ec2', 'ecs' keys containing cost estimates
+            
+        Note:
+            Uses simplified, relative pricing models for illustration purposes.
+            Not actual AWS pricing - for comparative analysis only.
+        """
+        lambda_costs = []
+        ec2_costs = []
+        ecs_costs = []
+        
+        for hours in hours_list:
+            # Lambda cost model: Pay-per-execution, scales with usage
+            # Assumptions: $0.0001 per execution-minute, favors bursty traffic
+            lambda_executions = requirements.concurrent_requests * hours
+            if not requirements.predictable_traffic:
+                # Bursty traffic - Lambda advantage (50% cost reduction)
+                lambda_executions *= 0.5
+            lambda_cost = lambda_executions * requirements.execution_time_minutes * 0.0001
+            lambda_costs.append(round(lambda_cost, 4))
+            
+            # EC2 cost model: Fixed hourly rate, cheaper for sustained workloads
+            # Assumptions: Base $0.10/hour, scales with memory/CPU requirements
+            base_hourly_rate = 0.10
+            if requirements.memory_mb > 4096:
+                base_hourly_rate *= 2.0
+            if requirements.cpu_intensive:
+                base_hourly_rate *= 1.5
+            ec2_cost = base_hourly_rate * hours
+            ec2_costs.append(round(ec2_cost, 4))
+            
+            # ECS cost model: Hybrid between Lambda and EC2
+            # Assumptions: Container overhead + execution costs
+            container_overhead = 0.05 * hours  # Base container cost
+            execution_cost = (requirements.concurrent_requests * hours * 
+                            requirements.execution_time_minutes * 0.00005)
+            if requirements.scaling_requirements == "aggressive":
+                # Auto-scaling efficiency bonus
+                execution_cost *= 0.8
+            ecs_cost = container_overhead + execution_cost
+            ecs_costs.append(round(ecs_cost, 4))
+        
+        return {
+            "hours": hours_list,
+            "lambda": lambda_costs,
+            "ec2": ec2_costs,
+            "ecs": ecs_costs
+        }
+
     def _generate_reasoning(self, best_service: str, results: Dict, req: WorkloadRequirements) -> str:
         """Generate human-readable reasoning for the recommendation"""
         best_score = results[best_service]['total_score']
