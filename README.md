@@ -6,10 +6,12 @@ A scoring-based decision engine that recommends the optimal AWS compute service 
 
 - **Multi-factor scoring system** evaluating performance, cost, scalability, maintenance, and reliability
 - **Weighted scoring algorithm** with configurable priorities
-- **Interactive CLI** for easy requirement gathering
-- **JSON configuration support** for automated workflows
-- **Detailed reasoning** explaining recommendations
-- **Extensible architecture** for adding new services or criteria
+- **Human-readable reasoning engine** explaining *why* one service is recommended over others
+- **Cost-over-time estimation** showing how AWS Lambda, EC2, and ECS costs evolve with usage duration
+- **Visual trade-off analysis** using charts to compare services over time
+- **Agent steering approach** that helps users choose, not just consume information
+- **Extensible architecture** for adding new services, criteria, or cost models
+
 
 ## Quick Start
 
@@ -75,6 +77,48 @@ print(f"Confidence: {recommendation['confidence_score']}/100")
 - **Scalability**: Excellent auto-scaling capabilities
 - **Maintenance**: Moderate (managed containers)
 - **Reliability**: High with proper configuration
+
+## Cost Over Time Estimation
+
+In addition to static scoring, Cloud Referee models how **relative costs change over time** for each AWS compute option.
+
+Instead of returning a single cost number, the engine estimates costs across multiple time horizons (e.g., 1, 6, 12, 24 hours). This allows users to understand long-term trade-offs, such as:
+
+- Lambda being cost-effective for short, bursty workloads
+- EC2 offering predictable, linear cost growth for long-running jobs
+- ECS acting as a middle ground between serverless and VM-based pricing
+
+### Cost Model Disclaimer
+
+The cost calculations are:
+- **Illustrative and relative**, not real AWS pricing
+- Designed for **comparative reasoning**, not billing estimation
+- Deterministic and safe for visualization
+
+This ensures users focus on *decision-making*, not price accuracy.
+## Visualization & UI
+
+Cloud Referee includes a lightweight web-based UI that allows users to:
+
+- Enter workload characteristics interactively
+- View the recommended AWS service with confidence score
+- Read clear, structured reasoning behind the decision
+- Visualize **cost growth over time** using a line chart
+
+The cost-over-time chart compares Lambda, EC2, and ECS across increasing time durations, making trade-offs immediately visible.
+
+This visual layer reinforces the goal of **agent steering**, helping users understand how decisions change as constraints evolve.
+## Agent Steering Philosophy
+
+Cloud Referee is intentionally designed as a *decision guide*, not an answer engine.
+
+Instead of returning a single “correct” choice, it:
+- Preserves comparative scores across services
+- Explains trade-offs in natural language
+- Shows how cost behavior changes over time
+- Encourages informed user choice
+
+This aligns with the “Referee” pattern, where the agent helps users navigate complex technical decisions rather than passively consuming information.
 
 ## Configuration
 
